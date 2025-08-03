@@ -207,9 +207,9 @@ metadata:
 
 test_plan:
   current_focus:
-    - "FastAPI server with basic endpoints"
-    - "Video info extraction endpoints"
     - "FFmpeg.wasm integration"
+    - "PWA manifest and service worker"
+    - "File upload and processing"
   stuck_tasks:
     - "FFmpeg.wasm integration"
   test_all: false
