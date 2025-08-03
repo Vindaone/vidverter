@@ -75,27 +75,30 @@ const App = () => {
     return () => clearTimeout(timeoutId);
   }, []);
 
-  // Extract video info from URL (mock function for now)
+  // Extract video info from URL
   const extractVideoInfo = async (videoUrl) => {
     setIsLoading(true);
     setError('');
     
     try {
-      // Mock video info extraction - in real implementation, this would call a free API
-      await new Promise(resolve => setTimeout(resolve, 2000)); // Simulate API call
+      const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+      const response = await fetch(`${BACKEND_URL}/api/extract-info`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ url: videoUrl })
+      });
       
-      // Mock data - in real app, this would come from video platform APIs
-      const mockVideoInfo = {
-        title: "Sample Video Title",
-        duration: "3:45",
-        thumbnail: "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIwIiBoZWlnaHQ9IjE4MCIgdmlld0JveD0iMCAwIDMyMCAxODAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIzMjAiIGhlaWdodD0iMTgwIiBmaWxsPSIjMUExQTFBIi8+Cjx0ZXh0IHg9IjE2MCIgeT0iOTAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNiIgZmlsbD0iIzY2NjY2NiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+VmlkZW8gVGh1bWJuYWlsPC90ZXh0Pgo8L3N2Zz4K",
-        formats: ['mp4', 'webm'],
-        qualities: ['720p', '1080p'],
-        size: '45 MB'
-      };
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
       
-      setVideoInfo(mockVideoInfo);
+      const videoInfo = await response.json();
+      setVideoInfo(videoInfo);
+      
     } catch (err) {
+      console.error('Video extraction error:', err);
       setError('Failed to fetch video information. Please check the URL and try again.');
     } finally {
       setIsLoading(false);
