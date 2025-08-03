@@ -390,14 +390,53 @@ const App = () => {
 
                   {/* Convert Button */}
                   <button
-                    onClick={() => {/* This would normally download from URL */}}
-                    disabled={isProcessing}
+                    onClick={async () => {
+                      try {
+                        setIsLoading(true);
+                        const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+                        
+                        const response = await fetch(`${BACKEND_URL}/api/convert`, {
+                          method: 'POST',
+                          headers: {
+                            'Content-Type': 'application/json',
+                          },
+                          body: JSON.stringify({
+                            video_url: url,
+                            output_format: selectedFormat,
+                            quality: selectedQuality,
+                            audio_only: audioOnly
+                          })
+                        });
+                        
+                        if (!response.ok) {
+                          throw new Error(`HTTP ${response.status}`);
+                        }
+                        
+                        const job = await response.json();
+                        
+                        // Show success message
+                        setError('');
+                        alert(`Conversion job created! Job ID: ${job.id}\n\nNote: This is a demo - actual video processing would happen in the background.`);
+                        
+                      } catch (err) {
+                        console.error('Conversion error:', err);
+                        setError('Failed to start conversion. Please try again.');
+                      } finally {
+                        setIsLoading(false);
+                      }
+                    }}
+                    disabled={isProcessing || isLoading}
                     className="w-full py-3 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl font-semibold hover:shadow-lg transition-all duration-200 disabled:opacity-50"
                   >
                     {isProcessing ? (
                       <span className="flex items-center justify-center">
                         <FiLoader className="animate-spin mr-2" />
                         Converting... {progress}%
+                      </span>
+                    ) : isLoading ? (
+                      <span className="flex items-center justify-center">
+                        <FiLoader className="animate-spin mr-2" />
+                        Creating Job...
                       </span>
                     ) : (
                       `Convert to ${audioOnly ? selectedFormat.toUpperCase() : `${selectedFormat.toUpperCase()} (${selectedQuality})`}`
