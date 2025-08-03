@@ -30,22 +30,49 @@ const App = () => {
   // Initialize FFmpeg
   useEffect(() => {
     const loadFFmpeg = async () => {
-      const baseURL = 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd';
       const ffmpeg = ffmpegRef.current;
       
       try {
+        console.log('Loading FFmpeg...');
+        
+        // Use CDN URLs without toBlobURL for better compatibility
         await ffmpeg.load({
-          coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, 'text/javascript'),
-          wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, 'application/wasm'),
+          coreURL: 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.js',
+          wasmURL: 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.wasm'
         });
+        
+        console.log('FFmpeg loaded successfully');
         setFfmpegLoaded(true);
+        setError(''); // Clear any previous errors
       } catch (error) {
-        setError('Failed to load FFmpeg. Please refresh and try again.');
         console.error('FFmpeg load error:', error);
+        
+        // Try alternative loading method
+        try {
+          console.log('Trying alternative FFmpeg loading...');
+          const baseURL = 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd';
+          
+          await ffmpeg.load({
+            coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, 'text/javascript'),
+            wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, 'application/wasm'),
+          });
+          
+          console.log('FFmpeg loaded with alternative method');
+          setFfmpegLoaded(true);
+          setError('');
+        } catch (altError) {
+          console.error('Alternative FFmpeg load also failed:', altError);
+          setError('FFmpeg is temporarily unavailable. You can still upload files, but conversion will be limited. Please refresh to try again.');
+        }
       }
     };
 
-    loadFFmpeg();
+    // Add a small delay to ensure the component is fully mounted
+    const timeoutId = setTimeout(() => {
+      loadFFmpeg();
+    }, 1000);
+
+    return () => clearTimeout(timeoutId);
   }, []);
 
   // Extract video info from URL (mock function for now)
